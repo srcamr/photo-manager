@@ -1,0 +1,1515 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>مكتبة الصور والفيديو</title>
+<style>
+:root{
+  --bg:#f5f7fa; --panel:#ffffff; --line:#e3e7ee; --line2:#eef1f5;
+  --text:#1f2937; --muted:#6b7280; --accent:#2f6fde; --accent-soft:#e8f0fd;
+  --ok:#16a34a; --warn:#d97706; --danger:#dc2626; --danger-soft:#fdecec;
+  --radius:10px; --shadow:0 1px 3px rgba(15,23,42,.08);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font-family:"Segoe UI",Tahoma,"Noto Sans Arabic",Arial,sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px}
+button:hover{background:#f3f6fb}
+button.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+button.primary:hover{filter:brightness(1.05)}
+button.danger{color:var(--danger);border-color:#f3c4c4}
+button.danger:hover{background:var(--danger-soft)}
+button.ghost{border-color:transparent;background:transparent}
+button.ghost:hover{background:#eef2f8}
+button:disabled{opacity:.5;cursor:default}
+input[type=text],input:not([type]),select,textarea{border:1px solid var(--line);border-radius:8px;padding:6px 9px;background:#fff;width:100%}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent-soft);border-color:var(--accent)}
+textarea{resize:vertical;min-height:90px;line-height:1.6}
+input.invalid{border-color:var(--danger);background:var(--danger-soft)}
+[hidden]{display:none!important}
+
+/* شاشة البداية */
+#welcome{height:100%;display:flex;align-items:center;justify-content:center}
+.wcard{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:36px 40px;max-width:560px;text-align:center}
+.wcard h1{margin:0 0 8px;font-size:24px}
+.wcard p{color:var(--muted);line-height:1.8}
+.wcard .btns{display:flex;flex-direction:column;gap:10px;margin-top:20px;align-items:center}
+.wcard .btns button{min-width:260px;padding:10px 16px}
+.wcard .err{color:var(--danger)}
+
+/* التطبيق */
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:12px;padding:8px 14px;background:var(--panel);border-bottom:1px solid var(--line)}
+.brand{font-weight:700;font-size:16px;white-space:nowrap}
+.brand small{font-weight:400;color:var(--muted);margin-inline-start:6px}
+.search{flex:1;max-width:620px;position:relative}
+.search input{padding:8px 12px 8px 30px;border-radius:20px;background:#f7f9fc}
+.search .x{position:absolute;left:6px;top:50%;transform:translateY(-50%);padding:0 6px;border:0;background:none;color:var(--muted)}
+.tabs{display:flex;gap:4px}
+.tabs button{border:0;background:none;border-radius:8px;padding:6px 10px;color:var(--muted)}
+.tabs button.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tabs .n{font-size:12px;background:#eef1f5;border-radius:10px;padding:0 6px;margin-inline-start:4px;color:var(--muted)}
+#saveState{font-size:12px;color:var(--muted);white-space:nowrap;min-width:70px;text-align:center}
+#saveState.dirty{color:var(--warn)} #saveState.err{color:var(--danger)}
+
+main{flex:1;display:grid;grid-template-columns:270px 1fr 330px;min-height:0}
+#side{border-inline-end:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;min-height:0}
+#side h3{font-size:13px;margin:0;padding:10px 12px;color:var(--muted);font-weight:600;display:flex;align-items:center;justify-content:space-between}
+#treeSec{flex:1;min-height:120px;display:flex;flex-direction:column;border-bottom:1px solid var(--line)}
+#tree{overflow:auto;flex:1;padding:0 6px 10px}
+.tnode{display:flex;align-items:center;gap:4px;padding:3px 4px;border-radius:6px;cursor:pointer;white-space:nowrap;user-select:none}
+.tnode:hover{background:#f1f4f9}
+.tnode.on{background:var(--accent-soft);color:var(--accent);font-weight:600}
+.tnode .tw{width:16px;text-align:center;color:var(--muted);flex:none;font-size:11px}
+.tnode .tn{overflow:hidden;text-overflow:ellipsis;flex:1}
+.tnode .tc{font-size:11px;color:var(--muted)}
+.tnode.drop{outline:2px dashed var(--accent)}
+#filtersSec{max-height:55%;overflow:auto}
+#filtersSec summary{list-style:none;cursor:pointer}
+#filtersSec summary::-webkit-details-marker{display:none}
+.filters{padding:0 12px 14px;display:flex;flex-direction:column;gap:9px}
+.frow label.l{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.frow2{display:flex;gap:6px}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+.checklist{max-height:150px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 6px}
+.checklist .chk{padding:2px 0}
+.checklist .cnt{color:var(--muted);font-size:11px;margin-inline-start:auto}
+.checklist .empty{color:var(--muted);font-size:12px;padding:4px}
+.fbadge{background:var(--accent);color:#fff;border-radius:10px;font-size:11px;padding:0 7px}
+
+#center{display:flex;flex-direction:column;min-width:0;min-height:0}
+.toolbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);background:#fbfcfe;flex-wrap:wrap}
+.crumbs{display:flex;align-items:center;gap:2px;flex-wrap:wrap;flex:1;min-width:150px}
+.crumbs a{cursor:pointer;color:var(--accent);padding:2px 4px;border-radius:5px}
+.crumbs a:hover{background:var(--accent-soft)}
+.crumbs .sep{color:var(--muted)}
+.crumbs .cur{font-weight:600;padding:2px 4px}
+.toolbar .count{color:var(--muted);font-size:12px;white-space:nowrap}
+.toolbar select{width:auto;padding:4px 8px}
+.toolbar input[type=range]{width:90px}
+#grid{flex:1;overflow:auto;position:relative;padding:12px}
+#gridInner{position:relative}
+.tile{position:absolute;border-radius:var(--radius);background:var(--panel);border:1px solid var(--line);overflow:hidden;cursor:pointer;display:flex;flex-direction:column;user-select:none}
+.tile:hover{border-color:#c9d4e6;box-shadow:var(--shadow)}
+.tile.sel{border-color:var(--accent);box-shadow:0 0 0 2px var(--accent)}
+.tile .th{flex:1;min-height:0;background:#eef1f5;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden}
+.tile .th img,.tile .th video{width:100%;height:100%;object-fit:cover;display:block}
+.tile .ic{font-size:34px;color:#9aa6b8;text-align:center;line-height:1.2}
+.tile .ic small{display:block;font-size:12px;font-weight:700;letter-spacing:.5px}
+.tile .cap{height:30px;padding:0 8px;font-size:12px;display:flex;align-items:center;gap:5px;border-top:1px solid var(--line2)}
+.tile .cap .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;direction:ltr;text-align:right}
+.tile .dot{width:7px;height:7px;border-radius:50%;background:var(--ok);flex:none}
+.tile .badge{position:absolute;bottom:6px;left:6px;background:rgba(17,24,39,.65);color:#fff;border-radius:6px;font-size:11px;padding:1px 6px}
+.tile .ck{position:absolute;top:6px;right:6px;width:22px;height:22px;border-radius:50%;border:2px solid #fff;background:rgba(17,24,39,.25);display:none;align-items:center;justify-content:center;color:#fff;font-size:13px}
+.tile:hover .ck,.tile.sel .ck,#grid.selecting .tile .ck{display:flex}
+.tile.sel .ck{background:var(--accent);border-color:var(--accent)}
+.tile.folder .th{background:#f4f7fc}
+.tile.folder .ic{color:#e0a73a;font-size:46px}
+.tile.folder .cap .nm{direction:rtl}
+.tile.missing .th{background:#fff7ed}
+#gridEmpty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);pointer-events:none}
+
+#details{border-inline-start:1px solid var(--line);background:var(--panel);overflow:auto;min-height:0}
+.pane{padding:14px;display:flex;flex-direction:column;gap:11px}
+.pane h2{font-size:15px;margin:0;word-break:break-all}
+.pane .sub{color:var(--muted);font-size:12px;word-break:break-all;direction:ltr;text-align:right}
+.pane .prev{border-radius:var(--radius);background:#eef1f5;height:180px;display:flex;align-items:center;justify-content:center;overflow:hidden;cursor:zoom-in}
+.pane .prev img,.pane .prev video{max-width:100%;max-height:100%;object-fit:contain}
+.fld label.l{display:block;font-size:12px;color:var(--muted);margin-bottom:3px}
+.fld .hint{font-size:11px;color:var(--muted);margin-top:3px}
+.fld .hint a{color:var(--accent);cursor:pointer}
+.chips{display:flex;flex-wrap:wrap;gap:5px;border:1px solid var(--line);border-radius:8px;padding:5px;background:#fff}
+.chips:focus-within{border-color:var(--accent);outline:2px solid var(--accent-soft)}
+.chip{background:var(--accent-soft);color:#1d4fae;border-radius:14px;padding:2px 4px 2px 9px;font-size:12.5px;display:inline-flex;align-items:center;gap:3px}
+.chip b{font-weight:400;cursor:pointer;padding:0 4px;border-radius:50%;color:#5b7bbd}
+.chip b:hover{background:#d3e1fb}
+.chips input{border:0!important;outline:none!important;flex:1;min-width:90px;padding:3px!important;background:transparent}
+.info{font-size:12px;color:var(--muted);border-top:1px solid var(--line2);padding-top:9px;display:grid;grid-template-columns:auto 1fr;gap:3px 10px}
+.info span:nth-child(even){color:var(--text);word-break:break-all}
+.acts{display:flex;gap:6px;flex-wrap:wrap}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat{background:#f7f9fc;border:1px solid var(--line2);border-radius:8px;padding:9px}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:12px;color:var(--muted)}
+.note{font-size:12.5px;color:var(--muted);line-height:1.7}
+.note.warn{color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px}
+.radio{display:flex;gap:12px;font-size:12.5px}
+
+/* العارض */
+#viewer{position:fixed;inset:0;z-index:50;display:grid;grid-template-columns:1fr 340px;background:#111827}
+#viewer .vm{position:relative;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0}
+#viewer .vm img,#viewer .vm video{max-width:100%;max-height:100%;object-fit:contain}
+#viewer .vm .bigic{color:#cbd5e1;text-align:center;font-size:72px}
+#viewer .vm .bigic p{font-size:15px}
+#viewer .vbtn{direction:ltr;position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);color:#fff;border:0;width:46px;height:64px;font-size:26px;border-radius:10px}
+#viewer .vbtn:hover{background:rgba(255,255,255,.25)}
+#viewer .vprev{right:12px} #viewer .vnext{left:12px}
+#viewer .vtop{position:absolute;top:10px;right:12px;left:12px;display:flex;justify-content:space-between;color:#e5e7eb;font-size:13px;pointer-events:none}
+#viewer .vtop button{pointer-events:auto;background:rgba(255,255,255,.12);color:#fff;border:0}
+#viewer .vp{background:var(--panel);overflow:auto}
+
+/* النوافذ */
+#modalBack{position:fixed;inset:0;background:rgba(15,23,42,.35);z-index:80;display:flex;align-items:center;justify-content:center}
+.modal{background:var(--panel);border-radius:14px;box-shadow:0 10px 40px rgba(0,0,0,.2);width:min(520px,92vw);max-height:86vh;display:flex;flex-direction:column}
+.modal h3{margin:0;padding:14px 16px;border-bottom:1px solid var(--line);font-size:15px}
+.modal .mb{padding:14px 16px;overflow:auto;display:flex;flex-direction:column;gap:10px;line-height:1.7}
+.modal .mf{padding:12px 16px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-start}
+.flist{border:1px solid var(--line);border-radius:8px;max-height:320px;overflow:auto;padding:4px}
+.flist .tnode{padding:4px 6px}
+.bar{height:8px;background:#eef1f5;border-radius:5px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .2s}
+#toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#1f2937;color:#fff;padding:9px 16px;border-radius:10px;z-index:90;font-size:13px;opacity:0;transition:opacity .25s;pointer-events:none;max-width:80vw}
+#toast.show{opacity:.95}
+</style>
+</head>
+<body>
+
+<div id="welcome">
+  <div class="wcard">
+    <h1>📷 مكتبة الصور والفيديو</h1>
+    <p>اختر المجلد الذي يحتوي هذه الصفحة (index.html). ستقرأ المكتبة كل الصور والفيديوهات فيه وفي مجلداته الفرعية، وتحفظ الأوصاف في ملف <b>library.json</b> بجانب الصفحة.</p>
+    <div class="btns">
+      <button class="primary" id="btnResume" hidden></button>
+      <button id="btnPick">اختيار مجلد المكتبة</button>
+    </div>
+    <p class="err" id="welcomeErr" hidden></p>
+  </div>
+</div>
+
+<div id="app" hidden>
+  <header>
+    <div class="brand">📷 مكتبتي<small id="rootName"></small></div>
+    <div class="search">
+      <input id="q" type="text" placeholder="ابحث في الأوصاف والأشخاص والأماكن والأسماء… (عدة كلمات معاً: أحمد + الكويت)">
+      <button class="x" id="qClear" title="مسح" hidden>✕</button>
+    </div>
+    <nav class="tabs" id="tabs">
+      <button data-mode="folders" class="on">المجلدات</button>
+      <button data-mode="all">كل الملفات</button>
+      <button data-mode="trash">المحذوفات<span class="n" id="nTrash">0</span></button>
+      <button data-mode="missing" id="tabMissing" hidden>مفقودة<span class="n" id="nMissing">0</span></button>
+    </nav>
+    <button id="btnRefresh" title="البحث عن الملفات الجديدة والمنقولة والمحذوفة">⟳ تحديث</button>
+    <span id="saveState">محفوظ</span>
+  </header>
+  <main>
+    <aside id="side">
+      <section id="treeSec">
+        <h3>المجلدات</h3>
+        <div id="tree"></div>
+      </section>
+      <details id="filtersSec" open>
+        <summary><h3><span>الفلاتر <span class="fbadge" id="fCount" hidden></span></span><button class="ghost" id="fReset" style="font-size:12px;padding:2px 8px">مسح الفلاتر</button></h3></summary>
+        <div class="filters">
+          <div class="frow"><label class="l">النوع</label>
+            <select id="fKind"><option value="">الصور والفيديو</option><option value="image">صور فقط</option><option value="video">فيديو فقط</option></select></div>
+          <div class="frow"><label class="l">التاريخ (سنة، أو سنة-شهر، أو تاريخ كامل)</label>
+            <div class="frow2"><input id="fFrom" type="text" placeholder="من: 2015"><input id="fTo" type="text" placeholder="إلى: 2018-06"></div></div>
+          <label class="chk"><input type="checkbox" id="fNoDate"> بدون تاريخ فقط</label>
+          <div class="frow"><label class="l">المنطقة</label><select id="fRegion"></select></div>
+          <div class="frow"><label class="l">المكان</label><select id="fPlace"></select></div>
+          <div class="frow"><label class="l">الأشخاص (يظهر ما يجمعهم كلهم)</label><div class="checklist" id="fPeople"></div></div>
+          <div class="frow"><label class="l">صيغة الملف</label><div class="checklist" id="fExt"></div></div>
+          <label class="chk"><input type="checkbox" id="fUndesc"> غير الموصوفة فقط</label>
+        </div>
+      </details>
+    </aside>
+    <section id="center">
+      <div class="toolbar">
+        <div class="crumbs" id="crumbs"></div>
+        <label class="chk" id="subWrap" title="عرض ملفات المجلدات الفرعية أيضاً"><input type="checkbox" id="subToggle"> مع المجلدات الفرعية</label>
+        <span class="count" id="count"></span>
+        <select id="sortKey" title="الترتيب">
+          <option value="name">الاسم</option><option value="date">التاريخ</option><option value="size">الحجم</option><option value="type">النوع</option>
+        </select>
+        <button id="sortDir" title="تصاعدي / تنازلي">↑ تصاعدي</button>
+        <input type="range" id="zoom" min="110" max="320" value="170" title="حجم المربعات">
+        <button id="btnSelAll" title="تحديد الكل (Ctrl+A)">تحديد الكل</button>
+      </div>
+      <div id="grid" tabindex="0"><div id="gridInner"></div><div id="gridEmpty" hidden></div></div>
+    </section>
+    <aside id="details"></aside>
+  </main>
+</div>
+
+<div id="viewer" hidden>
+  <div class="vm" id="vMedia"></div>
+  <aside class="vp" id="vPanel"></aside>
+</div>
+<div id="modalBack" hidden></div>
+<div id="toast"></div>
+
+<datalist id="dl-region"></datalist>
+<datalist id="dl-place"></datalist>
+<datalist id="dl-people"></datalist>
+<datalist id="dl-tags"></datalist>
+
+<script>
+'use strict';
+/* =====================================================================
+   مكتبة الصور والفيديو — صفحة واحدة، HTML + CSS + JavaScript فقط.
+   الأقسام: الإعدادات · أدوات · طبقة الملفات (FS) · قراءة التواريخ ·
+   البيانات (library.json) · الفحص وإعادة الربط · العرض والفلاتر ·
+   الشبكة · لوحة التفاصيل · العارض · النقل والحذف · التشغيل.
+   طبقة FS معزولة حتى يسهل لاحقاً استبدالها بـ Node في Electron.
+   ===================================================================== */
+
+/* ---------- الإعدادات ---------- */
+const CFG = {
+  dataFile: 'library.json',
+  backupFile: 'library.backup.json',
+  trash: '_محذوفات',
+  saveDelay: 700,
+};
+const IMG_OK = new Set(['jpg','jpeg','jfif','png','gif','webp','bmp','avif','svg','ico']);
+const VID_OK = new Set(['mp4','m4v','webm','mov','ogv']);
+const IMG_OTHER = new Set(['heic','heif','tif','tiff','raw','cr2','cr3','nef','arw','dng','orf','rw2','raf','psd']);
+const VID_OTHER = new Set(['avi','mkv','wmv','flv','3gp','3g2','mpg','mpeg','mts','m2ts','vob','divx','asf','mod','tod']);
+const SKIP_DIRS = new Set(['system volume information','$recycle.bin','node_modules']);
+const PARAMS = new URLSearchParams(location.search);
+const TEST = PARAMS.has('test');           // للاختبار فقط: يستخدم مساحة المتصفح الخاصة بدل مجلد حقيقي
+const TEST_NOMOVE = PARAMS.has('nomove');  // للاختبار فقط: يجرب طريقة النسخ ثم الحذف
+
+/* ---------- أدوات ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const coll = new Intl.Collator(['ar', 'en'], { numeric: true, sensitivity: 'base' });
+const fmtN = n => n.toLocaleString('en-US');
+const pad = n => String(n).padStart(2, '0');
+function extOf(p) { const n = baseName(p); const i = n.lastIndexOf('.'); return i > 0 ? n.slice(i + 1).toLowerCase() : ''; }
+function baseName(p) { return p.slice(p.lastIndexOf('/') + 1); }
+function dirName(p) { const i = p.lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i); }
+function joinPath(d, n) { return d ? d + '/' + n : n; }
+function kindOf(ext) {
+  if (IMG_OK.has(ext) || IMG_OTHER.has(ext)) return 'image';
+  if (VID_OK.has(ext) || VID_OTHER.has(ext)) return 'video';
+  return null;
+}
+const playable = ext => IMG_OK.has(ext) || VID_OK.has(ext);
+function fmtSize(b) {
+  if (b == null) return '';
+  if (b < 1024) return b + ' B';
+  const u = ['KB', 'MB', 'GB', 'TB']; let i = -1;
+  do { b /= 1024; i++; } while (b >= 1024 && i < u.length - 1);
+  return b.toFixed(b < 10 ? 1 : 0) + ' ' + u[i];
+}
+function fmtTime(ms) { if (!ms) return ''; const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`; }
+function toWestern(s) { return String(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d)); }
+function norm(s) {
+  return toWestern(String(s || '')).toLowerCase()
+    .replace(/[ً-ْـٰ]/g, '')
+    .replace(/[أإآٱ]/g, 'ا').replace(/ة/g, 'ه').replace(/ى/g, 'ي').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي');
+}
+/* تاريخ جزئي: 2019 أو 2019-05 أو 2019-05-03 (يقبل / و . والأرقام العربية، ويقبل يوم-شهر-سنة) */
+function parsePartialDate(s) {
+  s = toWestern(String(s || '').trim()).replace(/[\/.\s]+/g, '-');
+  if (!s) return '';
+  let m;
+  if ((m = s.match(/^(\d{4})$/))) return m[1];
+  if ((m = s.match(/^(\d{4})-(\d{1,2})$/)) && +m[2] >= 1 && +m[2] <= 12) return `${m[1]}-${pad(+m[2])}`;
+  if ((m = s.match(/^(\d{1,2})-(\d{4})$/)) && +m[1] >= 1 && +m[1] <= 12) return `${m[2]}-${pad(+m[1])}`;
+  if ((m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})$/))) return validYMD(+m[1], +m[2], +m[3]);
+  if ((m = s.match(/^(\d{1,2})-(\d{1,2})-(\d{4})$/))) return validYMD(+m[3], +m[2], +m[1]);
+  return null;
+}
+function validYMD(y, mo, d) {
+  if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
+  return `${y}-${pad(mo)}-${pad(d)}`;
+}
+function dateRange(d) { // أصغر وأكبر قيمة نصية لتاريخ جزئي
+  if (!d) return null;
+  const p = d.split('-');
+  return [p[0] + '-' + (p[1] || '01') + '-' + (p[2] || '01'), p[0] + '-' + (p[1] || '12') + '-' + (p[2] || '31')];
+}
+async function pool(arr, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, arr.length) }, async () => {
+    while (i < arr.length) { const k = i++; await fn(arr[k], k); }
+  }));
+}
+let toastT;
+function toast(msg, ms = 2600) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), ms);
+}
+function debounce(fn, ms) { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; }
+
+/* ---------- حفظ مقبض المجلد فقط (وليس البيانات) في IndexedDB لتسهيل إعادة الإذن ---------- */
+const HandleStore = {
+  db() {
+    return new Promise((res, rej) => {
+      const r = indexedDB.open('photo-manager-handles', 1);
+      r.onupgradeneeded = () => r.result.createObjectStore('h');
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+  },
+  async get(k) { const db = await this.db(); return new Promise(res => { const q = db.transaction('h').objectStore('h').get(k); q.onsuccess = () => res(q.result); q.onerror = () => res(null); }); },
+  async set(k, v) { const db = await this.db(); return new Promise(res => { const t = db.transaction('h', 'readwrite'); t.objectStore('h').put(v, k); t.oncomplete = res; t.onerror = res; }); },
+};
+
+/* ---------- طبقة الملفات ---------- */
+const FS = {
+  root: null,
+  dirs: new Map(), // مسار نسبي -> مقبض مجلد
+  reset(root) { this.root = root; this.dirs = new Map([['', root]]); },
+  async dir(path, create = false) {
+    if (this.dirs.has(path)) return this.dirs.get(path);
+    const parent = await this.dir(dirName(path), create);
+    const h = await parent.getDirectoryHandle(baseName(path), { create });
+    this.dirs.set(path, h);
+    return h;
+  },
+  forgetDir(path) { for (const k of [...this.dirs.keys()]) if (k === path || k.startsWith(path + '/')) this.dirs.delete(k); },
+  async fileHandle(path) { return (await this.dir(dirName(path))).getFileHandle(baseName(path)); },
+  async file(path) { return (await this.fileHandle(path)).getFile(); },
+  async readRootText(name) {
+    try { return await (await (await this.root.getFileHandle(name)).getFile()).text(); }
+    catch (e) { if (e.name === 'NotFoundError') return null; throw e; }
+  },
+  async writeRootText(name, text) {
+    const fh = await this.root.getFileHandle(name, { create: true });
+    const w = await fh.createWritable();
+    await w.write(text); await w.close();
+  },
+  async exists(dirH, name) {
+    try { await dirH.getFileHandle(name); return true; } catch {}
+    try { await dirH.getDirectoryHandle(name); return true; } catch {}
+    return false;
+  },
+  async uniqueName(dirH, name) {
+    if (!(await this.exists(dirH, name))) return name;
+    const i = name.lastIndexOf('.'); const b = i > 0 ? name.slice(0, i) : name; const e = i > 0 ? name.slice(i) : '';
+    for (let n = 2; ; n++) { const c = `${b} (${n})${e}`; if (!(await this.exists(dirH, c))) return c; }
+  },
+  /* نقل ملف إلى مجلد آخر. يرجع {path, size, modified}. لا يحذف أي شيء إلا بعد التأكد من وصول النسخة كاملة. */
+  async move(path, destFolder) {
+    const srcDir = await this.dir(dirName(path));
+    const name = baseName(path);
+    const fh = await srcDir.getFileHandle(name);
+    const dst = await this.dir(destFolder, true);
+    const finalName = await this.uniqueName(dst, name);
+    let moved = false;
+    if (typeof fh.move === 'function' && !TEST_NOMOVE) {
+      try { await fh.move(dst, finalName); moved = true; }
+      catch (e) {
+        console.warn('move() failed, falling back to copy', e);
+        if (!(await this.exists(srcDir, name)) && (await this.exists(dst, finalName))) moved = true;
+      }
+    }
+    if (!moved) {
+      const file = await fh.getFile();
+      const nh = await dst.getFileHandle(finalName, { create: true });
+      const w = await nh.createWritable();
+      await file.stream().pipeTo(w);
+      const nf = await nh.getFile();
+      if (nf.size !== file.size) { try { await dst.removeEntry(finalName); } catch {} throw new Error('فشل النسخ: حجم الملف الجديد غير مطابق'); }
+      await srcDir.removeEntry(name);
+    }
+    const nf = await (await dst.getFileHandle(finalName)).getFile();
+    return { path: joinPath(destFolder, finalName), size: nf.size, modified: nf.lastModified };
+  },
+};
+
+/* ---------- قراءة تاريخ التصوير ---------- */
+const DateReader = {
+  async read(file, ext) {
+    try {
+      if (['jpg', 'jpeg', 'jfif'].includes(ext)) return this.jpeg(new DataView(await file.slice(0, 256 * 1024).arrayBuffer()));
+      if (['tif', 'tiff', 'dng', 'nef', 'arw', 'cr2', 'orf'].includes(ext)) return this.tiff(new DataView(await file.slice(0, 512 * 1024).arrayBuffer()), 0);
+      if (['mp4', 'm4v', 'mov', '3gp', '3g2'].includes(ext)) return await this.mp4(file);
+    } catch (e) { /* ملف غير مألوف: نتجاهل */ }
+    return '';
+  },
+  jpeg(v) {
+    if (v.byteLength < 4 || v.getUint16(0) !== 0xFFD8) return '';
+    let o = 2;
+    while (o + 4 <= v.byteLength) {
+      if (v.getUint8(o) !== 0xFF) return '';
+      const m = v.getUint8(o + 1);
+      if (m === 0xD9 || m === 0xDA) return '';
+      const len = v.getUint16(o + 2);
+      if (m === 0xE1 && o + 10 <= v.byteLength && v.getUint32(o + 4) === 0x45786966) return this.tiff(v, o + 10);
+      o += 2 + len;
+    }
+    return '';
+  },
+  tiff(v, s) {
+    const L = v.byteLength;
+    if (s + 8 > L) return '';
+    const bo = v.getUint16(s); const le = bo === 0x4949;
+    if (!le && bo !== 0x4D4D) return '';
+    const g16 = o => v.getUint16(s + o, le), g32 = o => v.getUint32(s + o, le);
+    const ascii = (o, n) => { let r = ''; for (let i = 0; i < n && s + o + i < L; i++) { const c = v.getUint8(s + o + i); if (!c) break; r += String.fromCharCode(c); } return r; };
+    const ifd = off => {
+      const t = {};
+      if (!off || s + off + 2 > L) return t;
+      const n = g16(off);
+      for (let i = 0; i < n && i < 500; i++) {
+        const e = off + 2 + i * 12;
+        if (s + e + 12 > L) break;
+        const tag = g16(e), type = g16(e + 2), cnt = g32(e + 4);
+        if (type === 2) t[tag] = ascii(cnt > 4 ? g32(e + 8) : e + 8, cnt);
+        else if (type === 4 || type === 13) t[tag] = g32(e + 8);
+      }
+      return t;
+    };
+    const i0 = ifd(g32(4));
+    let d = '';
+    if (i0[0x8769]) { const ex = ifd(i0[0x8769]); d = ex[0x9003] || ex[0x9004] || ''; }
+    return this.normExif(d || i0[0x0132] || '');
+  },
+  normExif(d) {
+    const m = String(d).match(/^(\d{4})[:\-](\d{2})[:\-](\d{2})(?:[ T](\d{2}):(\d{2})(?::(\d{2}))?)?/);
+    if (!m || +m[1] < 1900 || +m[2] < 1 || +m[2] > 12 || +m[3] < 1) return '';
+    return `${m[1]}-${m[2]}-${m[3]}` + (m[4] ? ` ${m[4]}:${m[5]}:${m[6] || '00'}` : '');
+  },
+  async mp4(file) {
+    let off = 0;
+    for (let g = 0; g < 400 && off + 8 <= file.size; g++) {
+      const h = new DataView(await file.slice(off, off + 16).arrayBuffer());
+      let size = h.getUint32(0), hdr = 8;
+      const type = String.fromCharCode(h.getUint8(4), h.getUint8(5), h.getUint8(6), h.getUint8(7));
+      if (size === 1 && h.byteLength >= 16) { size = Number(h.getBigUint64(8)); hdr = 16; }
+      else if (size === 0) size = file.size - off;
+      if (size < 8) return '';
+      if (type === 'moov') {
+        const body = new DataView(await file.slice(off + hdr, off + Math.min(size, hdr + 2 * 1024 * 1024)).arrayBuffer());
+        let p = 0;
+        while (p + 8 <= body.byteLength) {
+          const cs = body.getUint32(p);
+          const ct = String.fromCharCode(body.getUint8(p + 4), body.getUint8(p + 5), body.getUint8(p + 6), body.getUint8(p + 7));
+          if (ct === 'mvhd' && p + 20 <= body.byteLength) {
+            const ver = body.getUint8(p + 8);
+            const secs = ver === 1 ? Number(body.getBigUint64(p + 12)) : body.getUint32(p + 12);
+            if (!secs) return '';
+            const d = new Date((secs - 2082844800) * 1000);
+            if (d.getFullYear() < 1971 || d.getFullYear() > 2100) return '';
+            return `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+          }
+          if (cs < 8) break;
+          p += cs;
+        }
+        return '';
+      }
+      off += size;
+    }
+    return '';
+  },
+};
+
+/* ---------- البيانات ---------- */
+const META_KEYS = ['region', 'place', 'people', 'date', 'description', 'tags'];
+const SAVE_KEYS = ['size', 'modified', 'autoDate', ...META_KEYS, 'originalPath', 'missing'];
+let data = { folders: [], files: {} };   // files: مسار نسبي -> سجل
+let items = [];                          // مصفوفة العناصر للعرض
+let itemByPath = new Map();
+const hasMeta = r => !!(r.region || r.place || r.date || r.description || (r.people && r.people.length) || (r.tags && r.tags.length));
+const effDate = r => r.date || (r.autoDate ? r.autoDate.slice(0, 10) : '');
+const isTrashPath = p => p === CFG.trash || p.startsWith(CFG.trash + '/');
+
+function buildItems() {
+  items = []; itemByPath = new Map();
+  for (const [path, rec] of Object.entries(data.files)) {
+    const ext = extOf(path);
+    const it = { path, name: baseName(path), dir: dirName(path), ext, kind: kindOf(ext) || 'image', rec, trash: isTrashPath(path), s: null };
+    items.push(it); itemByPath.set(path, it);
+  }
+}
+function searchText(it) {
+  if (it.s == null) {
+    const r = it.rec;
+    it.s = norm([it.path, r.region, r.place, (r.people || []).join(' '), effDate(r), r.description, (r.tags || []).join(' ')].join(' \u0001 '));
+  }
+  return it.s;
+}
+
+const Store = {
+  dirty: false, saving: null, backupDone: false, originalText: null, timer: null, failed: false,
+  load(text) {
+    const j = JSON.parse(text);
+    if (!j || typeof j !== 'object' || typeof j.files !== 'object') throw new Error('ملف library.json غير صالح');
+    data = { folders: Array.isArray(j.folders) ? j.folders : [], files: j.files };
+    for (const r of Object.values(data.files)) { if (r.people && !Array.isArray(r.people)) r.people = [String(r.people)]; if (r.tags && !Array.isArray(r.tags)) r.tags = [String(r.tags)]; }
+    this.originalText = text;
+  },
+  serialize() {
+    const keys = Object.keys(data.files).sort(coll.compare);
+    const lines = keys.map(k => {
+      const r = data.files[k], o = {};
+      for (const f of SAVE_KEYS) { const v = r[f]; if (v == null || v === '' || v === false || (Array.isArray(v) && !v.length)) continue; o[f] = v; }
+      return JSON.stringify(k) + ':' + JSON.stringify(o);
+    });
+    return '{\n"app":"photo-manager","version":1,"savedAt":' + JSON.stringify(new Date().toISOString()) +
+      ',\n"folders":' + JSON.stringify([...new Set(data.folders)].sort(coll.compare)) +
+      ',\n"files":{\n' + lines.join(',\n') + '\n}\n}\n';
+  },
+  markDirty() {
+    this.dirty = true; setSaveState('dirty');
+    clearTimeout(this.timer); this.timer = setTimeout(() => this.save(), CFG.saveDelay);
+  },
+  async save() {
+    clearTimeout(this.timer);
+    if (this.saving) { await this.saving; if (!this.dirty) return; }
+    this.saving = (async () => {
+      this.dirty = false; setSaveState('saving');
+      try {
+        if (!this.backupDone && this.originalText) { await FS.writeRootText(CFG.backupFile, this.originalText); }
+        this.backupDone = true;
+        await FS.writeRootText(CFG.dataFile, this.serialize());
+        this.failed = false; setSaveState(this.dirty ? 'dirty' : 'ok');
+      } catch (e) {
+        console.error(e); this.dirty = true; this.failed = true; setSaveState('err');
+        toast('تعذر حفظ library.json: ' + e.message, 5000);
+      }
+    })();
+    await this.saving; this.saving = null;
+  },
+};
+function setSaveState(s) {
+  const el = $('#saveState');
+  el.className = s === 'ok' ? '' : s === 'err' ? 'err' : 'dirty';
+  el.textContent = { ok: '✓ محفوظ', dirty: '● غير محفوظ', saving: 'جاري الحفظ…', err: '⚠ فشل الحفظ' }[s];
+  el.title = s === 'err' ? 'اضغط لإعادة المحاولة' : 'library.json';
+}
+
+/* ---------- الفحص وإعادة الربط ---------- */
+let cancelScan = false;
+async function scanLibrary() {
+  cancelScan = false;
+  const prog = Progress.open('قراءة المكتبة', true);
+  try {
+    // 1) قراءة شجرة المجلدات
+    const found = new Map(); const folders = [];
+    const stack = [['', FS.root]];
+    FS.reset(FS.root);
+    while (stack.length) {
+      if (cancelScan) throw new Error('cancel');
+      const [p, h] = stack.pop();
+      for await (const [name, child] of h.entries()) {
+        const lname = name.toLowerCase();
+        if (name.startsWith('.') || name.startsWith('$') || SKIP_DIRS.has(lname)) continue;
+        const cp = joinPath(p, name);
+        if (child.kind === 'directory') { folders.push(cp); FS.dirs.set(cp, child); stack.push([cp, child]); }
+        else if (kindOf(extOf(name))) found.set(cp, child);
+      }
+      prog.set(`قراءة المجلدات… ${fmtN(folders.length)} مجلد، ${fmtN(found.size)} ملف`, 0);
+    }
+    // 2) الحجم وتاريخ التعديل لكل ملف
+    const stats = new Map(); let done = 0; const all = [...found];
+    await pool(all, 24, async ([p, h]) => {
+      if (cancelScan) throw new Error('cancel');
+      try { const f = await h.getFile(); stats.set(p, { size: f.size, modified: f.lastModified, file: f }); } catch (e) { console.warn(p, e); }
+      if (++done % 200 === 0) prog.set(`فحص الملفات… ${fmtN(done)} / ${fmtN(all.length)}`, done / all.length * 0.5);
+    });
+    // 3) المقارنة مع البيانات المحفوظة وإعادة ربط المنقول
+    const old = data.files, result = {}, newPaths = [], needDate = [];
+    const missing = new Map();
+    for (const [p, r] of Object.entries(old)) if (!stats.has(p)) missing.set(p, r);
+    for (const [p, s] of stats) {
+      const r = old[p];
+      if (r) {
+        delete r.missing;
+        if (r.size !== s.size || r.modified !== s.modified || r.autoDate === undefined) needDate.push(p);
+        r.size = s.size; r.modified = s.modified; result[p] = r;
+      } else newPaths.push(p);
+    }
+    const byExact = new Map(), bySizeName = new Map();
+    for (const [p, r] of missing) {
+      const k1 = r.size + '|' + r.modified, k2 = r.size + '|' + baseName(p).toLowerCase();
+      if (!byExact.has(k1)) byExact.set(k1, []); byExact.get(k1).push(p);
+      if (!bySizeName.has(k2)) bySizeName.set(k2, []); bySizeName.get(k2).push(p);
+    }
+    let relinked = 0;
+    const take = (list, name) => {
+      if (!list) return null;
+      const avail = list.filter(p => missing.has(p));
+      if (!avail.length) return null;
+      return avail.find(p => baseName(p).toLowerCase() === name) || (avail.length === 1 ? avail[0] : null);
+    };
+    for (const p of newPaths) {
+      const s = stats.get(p), nm = baseName(p).toLowerCase();
+      const op = take(byExact.get(s.size + '|' + s.modified), nm) || take(bySizeName.get(s.size + '|' + nm), nm);
+      if (op) {
+        const r = missing.get(op); missing.delete(op);
+        delete r.missing; r.size = s.size; r.modified = s.modified;
+        result[p] = r; relinked++;
+        if (r.autoDate === undefined) needDate.push(p);
+      } else { result[p] = { size: s.size, modified: s.modified }; needDate.push(p); }
+    }
+    let lost = 0;
+    for (const [p, r] of missing) if (hasMeta(r)) { r.missing = true; result[p] = r; lost++; }
+    // 4) استخراج تاريخ التصوير للجديد والمتغير فقط
+    for (const p of needDate) Thumbs.drop(p);
+    done = 0;
+    await pool(needDate, 6, async p => {
+      if (cancelScan) throw new Error('cancel');
+      result[p].autoDate = await DateReader.read(stats.get(p).file, extOf(p));
+      if (++done % 50 === 0) prog.set(`قراءة تواريخ التصوير… ${fmtN(done)} / ${fmtN(needDate.length)}`, 0.5 + done / needDate.length * 0.5);
+    });
+    data.files = result;
+    data.folders = folders.filter(f => !isTrashPath(f));
+    buildItems();
+    Store.markDirty();
+    await Store.save();
+    prog.close();
+    const parts = [`${fmtN(newPaths.length - relinked)} جديد`];
+    if (relinked) parts.push(`${fmtN(relinked)} أعيد ربطه بعد النقل`);
+    if (lost) parts.push(`${fmtN(lost)} مفقود (محفوظ وصفه)`);
+    toast('اكتمل التحديث: ' + parts.join('، '), 5000);
+    return true;
+  } catch (e) {
+    prog.close();
+    if (e.message === 'cancel') { toast('أُلغي الفحص، ولم يتغير شيء'); return false; }
+    throw e;
+  }
+}
+
+/* ---------- حالة العرض ---------- */
+const state = {
+  mode: 'folders', folder: '', sub: false, q: '',
+  sortKey: 'name', sortAsc: true, tile: 170,
+  f: { kind: '', from: '', to: '', noDate: false, region: '', place: '', people: new Set(), exts: new Set(), undesc: false },
+  sel: new Set(), anchor: -1, expanded: new Set(['']),
+};
+function filtersActive() {
+  const f = state.f;
+  return !!(f.kind || f.from || f.to || f.noDate || f.region || f.place || f.people.size || f.exts.size || f.undesc);
+}
+function matchFilters(it) {
+  const f = state.f, r = it.rec;
+  if (f.kind && it.kind !== f.kind) return false;
+  if (f.exts.size && !f.exts.has(it.ext)) return false;
+  if (f.region && (r.region || '') !== f.region) return false;
+  if (f.place && (r.place || '') !== f.place) return false;
+  if (f.undesc && hasMeta(r)) return false;
+  if (f.people.size) { const pp = r.people || []; for (const x of f.people) if (!pp.includes(x)) return false; }
+  const d = effDate(r);
+  if (f.noDate && d) return false;
+  if (f.from || f.to) {
+    if (!d) return false;
+    const [mn, mx] = dateRange(d);
+    if (f.from && mx < dateRange(f.from)[0]) return false;
+    if (f.to && mn > dateRange(f.to)[1]) return false;
+  }
+  return true;
+}
+function searchTerms() { return norm(state.q).split(/[+\s،,]+/).filter(Boolean); }
+function sortFiles(list) {
+  const k = state.sortKey, dir = state.sortAsc ? 1 : -1;
+  const byName = (a, b) => coll.compare(a.name, b.name) || coll.compare(a.path, b.path);
+  let cmp;
+  if (k === 'date') cmp = (a, b) => {
+    const da = effDate(a.rec) || (a.rec.autoDate || ''), db = effDate(b.rec) || (b.rec.autoDate || '');
+    if (!da !== !db) return da ? -1 : 1; // بدون تاريخ في الآخر دائماً
+    return (da < db ? -1 : da > db ? 1 : 0) * dir || byName(a, b);
+  };
+  else if (k === 'size') cmp = (a, b) => ((a.rec.size || 0) - (b.rec.size || 0)) * dir || byName(a, b);
+  else if (k === 'type') cmp = (a, b) => coll.compare(a.ext, b.ext) * dir || byName(a, b);
+  else cmp = (a, b) => byName(a, b) * dir;
+  return list.sort(cmp);
+}
+function computeView() {
+  const m = state.mode, terms = searchTerms(), fa = filtersActive();
+  let list = items.filter(it =>
+    m === 'trash' ? it.trash : m === 'missing' ? it.rec.missing : (!it.trash && !it.rec.missing));
+  if (m === 'folders') {
+    const F = state.folder;
+    list = list.filter(it => state.sub || terms.length ? (!F || it.dir === F || it.dir.startsWith(F + '/')) : it.dir === F);
+  }
+  if (fa) list = list.filter(matchFilters);
+  if (terms.length) list = list.filter(it => { const s = searchText(it); return terms.every(t => s.includes(t)); });
+  sortFiles(list);
+  let folders = [];
+  if (m === 'folders' && !terms.length && !fa) {
+    const node = Tree.node(state.folder);
+    if (node) folders = [...node.children.values()].sort((a, b) => coll.compare(a.name, b.name))
+      .map(n => ({ folder: true, path: n.path, name: n.name, count: n.total }));
+    if (!state.sortAsc && state.sortKey === 'name') folders.reverse();
+  }
+  return { folders, files: list };
+}
+
+/* ---------- شجرة المجلدات ---------- */
+const Tree = {
+  root: null,
+  build() {
+    const mk = (name, path) => ({ name, path, children: new Map(), own: 0, total: 0 });
+    const root = mk(FS.root ? FS.root.name : '', '');
+    const ensure = path => {
+      if (!path) return root;
+      let n = root, cur = '';
+      for (const part of path.split('/')) {
+        cur = joinPath(cur, part);
+        if (!n.children.has(part)) n.children.set(part, mk(part, cur));
+        n = n.children.get(part);
+      }
+      return n;
+    };
+    for (const f of data.folders) if (!isTrashPath(f)) ensure(f);
+    for (const it of items) if (!it.trash && !it.rec.missing) ensure(it.dir).own++;
+    const tot = n => { n.total = n.own; for (const c of n.children.values()) n.total += tot(c); return n.total; };
+    tot(root);
+    this.root = root;
+  },
+  node(path) {
+    let n = this.root; if (!path) return n;
+    for (const part of path.split('/')) { n = n && n.children.get(part); }
+    return n || null;
+  },
+  render() {
+    const out = [];
+    const walk = (n, depth) => {
+      const kids = [...n.children.values()].sort((a, b) => coll.compare(a.name, b.name));
+      const open = state.expanded.has(n.path);
+      const on = state.mode === 'folders' && state.folder === n.path;
+      out.push(`<div class="tnode${on ? ' on' : ''}" data-path="${esc(n.path)}" style="padding-inline-start:${4 + depth * 14}px">` +
+        `<span class="tw" data-tw="1">${kids.length ? (open ? '▾' : '◂') : ''}</span>` +
+        `<span>${n.path ? '📁' : '🏠'}</span><span class="tn">${esc(n.path ? n.name : (n.name || 'المكتبة'))}</span><span class="tc">${fmtN(n.total)}</span></div>`);
+      if (open) for (const c of kids) walk(c, depth + 1);
+    };
+    if (this.root) walk(this.root, 0);
+    $('#tree').innerHTML = out.join('');
+    const on = $('#tree .tnode.on'); if (on) on.scrollIntoView({ block: 'nearest' });
+  },
+  allFolders() {
+    const out = [];
+    const walk = (n, depth) => { out.push({ path: n.path, name: n.path ? n.name : (n.name || 'المكتبة'), depth }); [...n.children.values()].sort((a, b) => coll.compare(a.name, b.name)).forEach(c => walk(c, depth + 1)); };
+    walk(this.root, 0); return out;
+  },
+};
+
+/* ---------- مصغرات مؤقتة في الذاكرة فقط (لا تُحفظ على القرص) ----------
+   تُفك الصورة الأصلية مرة واحدة خارج الخيط الرئيسي ثم تُصغّر إلى ~360px وتُحفظ
+   كـ JPEG صغير في الذاكرة. للفيديو يُلتقط إطار واحد ثم يُغلق الفيديو.
+   تختفي كلها عند إغلاق الصفحة. */
+const Thumbs = {
+  cache: new Map(), max: 3000, size: 360,
+  queue: [], running: 0, videoRunning: 0,
+  has(p) { return this.cache.has(p); },
+  get(e, dead) {
+    const hit = this.cache.get(e.path);
+    if (hit !== undefined) { this.cache.delete(e.path); this.cache.set(e.path, hit); return Promise.resolve(hit); }
+    return new Promise(res => { this.queue.push({ e, dead, res }); this.pump(); });
+  },
+  put(p, url) {
+    this.cache.set(p, url);
+    while (this.cache.size > this.max) { const [k, u] = this.cache.entries().next().value; this.cache.delete(k); if (u && u !== 'missing') URL.revokeObjectURL(u); }
+  },
+  drop(p) { const u = this.cache.get(p); if (u && u !== 'missing') URL.revokeObjectURL(u); this.cache.delete(p); },
+  pump() {
+    while (this.running < 3 && this.queue.length) {
+      // الأحدث أولاً: ما يظهر الآن على الشاشة أهم مما مرّ أثناء التمرير
+      const idx = this.queue.findLastIndex(j => !j.dead());
+      if (idx < 0) { this.queue.forEach(j => j.res(null)); this.queue = []; return; }
+      const job = this.queue.splice(idx, 1)[0];
+      this.queue = this.queue.filter(j => { if (j.dead()) { j.res(null); return false; } return true; });
+      this.running++;
+      this.make(job.e).then(u => { if (u !== null) this.put(job.e.path, u); job.res(u); })
+        .finally(() => { this.running--; this.pump(); });
+    }
+  },
+  async make(e) {
+    let f;
+    try { f = await FS.file(e.path); } catch { return 'missing'; }
+    try {
+      if (e.kind === 'video') return await this.fromVideo(f);
+      if (e.ext === 'svg') return URL.createObjectURL(f);
+      const bmp = await createImageBitmap(f);
+      return await this.fromSource(bmp, bmp.width, bmp.height, () => bmp.close());
+    } catch (err) { return null; }
+  },
+  async fromSource(src, w, h, done) {
+    try {
+      const k = Math.min(1, this.size / Math.min(w, h));
+      const cw = Math.max(1, Math.round(w * k)), ch = Math.max(1, Math.round(h * k));
+      const cv = new OffscreenCanvas(cw, ch);
+      cv.getContext('2d').drawImage(src, 0, 0, cw, ch);
+      return URL.createObjectURL(await cv.convertToBlob({ type: 'image/jpeg', quality: 0.82 }));
+    } finally { done && done(); }
+  },
+  async fromVideo(f) {
+    while (this.videoRunning >= 1) await new Promise(r => setTimeout(r, 50));
+    this.videoRunning++;
+    const url = URL.createObjectURL(f);
+    const v = document.createElement('video'); v.muted = true; v.preload = 'auto';
+    try {
+      await new Promise((res, rej) => {
+        const t = setTimeout(() => rej(new Error('timeout')), 8000);
+        v.onloadedmetadata = () => { v.currentTime = Math.min(1, (v.duration || 2) / 3); };
+        v.onseeked = () => { clearTimeout(t); res(); };
+        v.onerror = () => { clearTimeout(t); rej(new Error('video')); };
+        v.src = url;
+      });
+      return await this.fromSource(v, v.videoWidth, v.videoHeight);
+    } finally {
+      v.removeAttribute('src'); v.load(); URL.revokeObjectURL(url); this.videoRunning--;
+    }
+  },
+};
+
+/* ---------- الشبكة الافتراضية (لا تُنشأ إلا العناصر الظاهرة) ---------- */
+const Grid = {
+  list: [], cells: new Map(), cols: 1, cw: 0, ch: 0, gap: 10,
+  init() {
+    this.el = $('#grid'); this.inner = $('#gridInner');
+    this.el.addEventListener('scroll', () => this.update(), { passive: true });
+    new ResizeObserver(() => this.layout()).observe(this.el);
+  },
+  set(list, keepScroll) {
+    for (const c of this.cells.values()) this.dispose(c);
+    this.cells.clear(); this.inner.innerHTML = '';
+    this.list = list;
+    if (!keepScroll) this.el.scrollTop = 0;
+    this.layout();
+    const em = $('#gridEmpty');
+    em.hidden = list.length > 0;
+    em.textContent = state.mode === 'trash' ? 'لا توجد ملفات محذوفة' : (state.q || filtersActive()) ? 'لا توجد نتائج مطابقة' : 'لا توجد صور أو فيديوهات هنا';
+  },
+  layout() {
+    const W = this.el.clientWidth - 24;
+    if (W <= 0) return;
+    this.cols = Math.max(1, Math.floor((W + this.gap) / (state.tile + this.gap)));
+    this.cw = (W - this.gap * (this.cols - 1)) / this.cols;
+    this.ch = this.cw * 0.82 + 30;
+    const rows = Math.ceil(this.list.length / this.cols);
+    this.inner.style.height = Math.max(0, rows * (this.ch + this.gap) - this.gap) + 'px';
+    for (const [i, c] of this.cells) this.place(c, i);
+    this.update();
+  },
+  place(c, i) {
+    const r = Math.floor(i / this.cols), col = i % this.cols;
+    c.style.cssText = `top:${r * (this.ch + this.gap)}px;right:${col * (this.cw + this.gap)}px;width:${this.cw}px;height:${this.ch}px`;
+  },
+  update() {
+    const rh = this.ch + this.gap; if (!rh) return;
+    const top = this.el.scrollTop, h = this.el.clientHeight;
+    const i0 = Math.max(0, (Math.floor(top / rh) - 2) * this.cols);
+    const i1 = Math.min(this.list.length, (Math.ceil((top + h) / rh) + 2) * this.cols);
+    for (const [i, c] of this.cells) if (i < i0 || i >= i1) { this.dispose(c); c.remove(); this.cells.delete(i); }
+    for (let i = i0; i < i1; i++) if (!this.cells.has(i)) { const c = this.make(i); this.place(c, i); this.inner.appendChild(c); this.cells.set(i, c); }
+  },
+  dispose(c) { clearTimeout(c._t); c._dead = true; },
+  make(i) {
+    const e = this.list[i];
+    const c = document.createElement('div');
+    c.dataset.i = i;
+    if (e.folder) {
+      c.className = 'tile folder';
+      c.innerHTML = `<div class="th"><div class="ic">📁</div></div><div class="cap"><span class="nm">${esc(e.name)}</span><span class="tc" style="color:var(--muted);font-size:11px">${fmtN(e.count)}</span></div>`;
+      return c;
+    }
+    c.className = 'tile' + (state.sel.has(e.path) ? ' sel' : '') + (e.rec.missing ? ' missing' : '');
+    c.title = e.path;
+    c.innerHTML = `<div class="th">${iconHTML(e)}${e.kind === 'video' ? '<span class="badge">▶ فيديو</span>' : ''}<span class="ck">✓</span></div>` +
+      `<div class="cap">${hasMeta(e.rec) ? '<span class="dot" title="موصوفة"></span>' : ''}<span class="nm">${esc(e.name)}</span></div>`;
+    if (playable(e.ext) && !e.rec.missing) { if (Thumbs.has(e.path)) this.loadThumb(c, e); else c._t = setTimeout(() => this.loadThumb(c, e), 120); }
+    return c;
+  },
+  async loadThumb(c, e) {
+    const url = await Thumbs.get(e, () => c._dead);
+    if (c._dead) return;
+    const ic = c.querySelector('.ic');
+    if (url === 'missing') { if (ic) ic.innerHTML = '⚠<small>غير موجود</small>'; return; }
+    if (!url) { if (ic) ic.style.display = ''; return; }
+    const m = document.createElement('img'); m.alt = ''; m.decoding = 'async'; m.src = url;
+    m.onload = () => { if (ic) ic.style.display = 'none'; };
+    m.onerror = () => { m.remove(); if (ic) ic.style.display = ''; };
+    c.querySelector('.th').prepend(m);
+  },
+  refreshSel() {
+    for (const [i, c] of this.cells) { const e = this.list[i]; if (!e.folder) c.classList.toggle('sel', state.sel.has(e.path)); }
+    this.el.classList.toggle('selecting', state.sel.size > 1);
+  },
+  refreshCell(path) {
+    for (const [i, c] of this.cells) {
+      const e = this.list[i];
+      if (!e.folder && e.path === path) { const cap = c.querySelector('.cap'); cap.innerHTML = `${hasMeta(e.rec) ? '<span class="dot" title="موصوفة"></span>' : ''}<span class="nm">${esc(e.name)}</span>`; }
+    }
+  },
+  scrollTo(i) {
+    const rh = this.ch + this.gap, r = Math.floor(i / this.cols);
+    const top = r * rh, bottom = top + this.ch;
+    if (top < this.el.scrollTop) this.el.scrollTop = top;
+    else if (bottom > this.el.scrollTop + this.el.clientHeight - 24) this.el.scrollTop = bottom - this.el.clientHeight + 24;
+  },
+};
+function iconHTML(e) {
+  const big = e.kind === 'video' ? '🎬' : '🖼';
+  return `<div class="ic">${e.rec.missing ? '❓' : big}<small>${esc(e.ext.toUpperCase())}</small></div>`;
+}
+
+/* ---------- رسم الواجهة ---------- */
+let view = { folders: [], files: [] };
+function render(keepScroll) {
+  view = computeView();
+  Grid.set([...view.folders, ...view.files], keepScroll);
+  const known = new Set(view.files.map(f => f.path));
+  for (const p of [...state.sel]) if (!known.has(p)) state.sel.delete(p);
+  Grid.refreshSel();
+  renderCrumbs(); renderCount(); renderTabs();
+  Details.render();
+}
+function renderTabs() {
+  for (const b of document.querySelectorAll('#tabs button')) b.classList.toggle('on', b.dataset.mode === state.mode);
+  let t = 0, m = 0; for (const it of items) { if (it.trash) t++; if (it.rec.missing) m++; }
+  $('#nTrash').textContent = fmtN(t); $('#nMissing').textContent = fmtN(m);
+  $('#tabMissing').hidden = !m && state.mode !== 'missing';
+  $('#subWrap').hidden = state.mode !== 'folders';
+}
+function renderCrumbs() {
+  const c = $('#crumbs');
+  const titles = { all: 'كل الملفات', trash: 'المحذوفات (' + CFG.trash + ')', missing: 'ملفات مفقودة لها أوصاف' };
+  if (state.mode !== 'folders') { c.innerHTML = `<span class="cur">${titles[state.mode]}</span>`; return; }
+  const parts = state.folder ? state.folder.split('/') : [];
+  let h = parts.length ? `<a data-path="">🏠 ${esc(FS.root.name)}</a>` : `<span class="cur">🏠 ${esc(FS.root.name)}</span>`;
+  let cur = '';
+  parts.forEach((p, i) => { cur = joinPath(cur, p); h += '<span class="sep">‹</span>' + (i === parts.length - 1 ? `<span class="cur">${esc(p)}</span>` : `<a data-path="${esc(cur)}">${esc(p)}</a>`); });
+  c.innerHTML = h;
+}
+function renderCount() {
+  const n = view.files.length;
+  let t = `${fmtN(n)} ملف`;
+  if (view.folders.length) t = `${fmtN(view.folders.length)} مجلد، ` + t;
+  if (state.sel.size) t += ` — محدد ${fmtN(state.sel.size)}`;
+  $('#count').textContent = t;
+}
+function goFolder(path) {
+  state.mode = 'folders'; state.folder = path; state.sel.clear(); state.anchor = -1;
+  let cur = ''; for (const p of path ? path.split('/') : []) { state.expanded.add(cur); cur = joinPath(cur, p); }
+  Tree.render(); render();
+}
+
+/* ---------- قوائم الإكمال التلقائي والفلاتر ---------- */
+const Lists = {
+  region: new Map(), place: new Map(), people: new Map(), tags: new Map(), exts: new Map(),
+  rebuild() {
+    for (const k of ['region', 'place', 'people', 'tags', 'exts']) this[k] = new Map();
+    const inc = (m, v) => { if (v) m.set(v, (m.get(v) || 0) + 1); };
+    for (const it of items) {
+      const r = it.rec;
+      inc(this.region, r.region); inc(this.place, r.place);
+      (r.people || []).forEach(p => inc(this.people, p)); (r.tags || []).forEach(t => inc(this.tags, t));
+      if (!it.trash) inc(this.exts, it.ext);
+    }
+    const sorted = m => [...m.keys()].sort(coll.compare);
+    for (const k of ['region', 'place', 'people', 'tags']) $('#dl-' + k).innerHTML = sorted(this[k]).map(v => `<option value="${esc(v)}">`).join('');
+    this.renderFilters();
+  },
+  renderFilters() {
+    const f = state.f;
+    const sel = (el, m, cur) => {
+      el.innerHTML = '<option value="">الكل</option>' + [...m.keys()].sort(coll.compare).map(v => `<option value="${esc(v)}"${v === cur ? ' selected' : ''}>${esc(v)} (${m.get(v)})</option>`).join('');
+      if (cur && !m.has(cur)) { el.insertAdjacentHTML('beforeend', `<option selected value="${esc(cur)}">${esc(cur)} (0)</option>`); }
+    };
+    sel($('#fRegion'), this.region, f.region); sel($('#fPlace'), this.place, f.place);
+    const ppl = [...this.people.keys()].sort(coll.compare);
+    $('#fPeople').innerHTML = ppl.length ? ppl.map(p => `<label class="chk"><input type="checkbox" data-person="${esc(p)}"${f.people.has(p) ? ' checked' : ''}> ${esc(p)}<span class="cnt">${this.people.get(p)}</span></label>`).join('') : '<div class="empty">لم تُضف أسماء بعد</div>';
+    const exts = [...this.exts.keys()].sort();
+    $('#fExt').innerHTML = exts.length ? exts.map(x => `<label class="chk"><input type="checkbox" data-ext="${esc(x)}"${f.exts.has(x) ? ' checked' : ''}> ${esc(x.toUpperCase())}${playable(x) ? '' : ' <span title="لا يُعرض في المتصفح">◌</span>'}<span class="cnt">${fmtN(this.exts.get(x))}</span></label>`).join('') : '<div class="empty">—</div>';
+    let n = 0; if (f.kind) n++; if (f.from || f.to) n++; if (f.noDate) n++; if (f.region) n++; if (f.place) n++; n += f.people.size; if (f.exts.size) n++; if (f.undesc) n++;
+    $('#fCount').hidden = !n; $('#fCount').textContent = n;
+  },
+};
+const rebuildListsSoon = debounce(() => Lists.rebuild(), 400);
+
+/* ---------- تعديل السجلات ---------- */
+function updateRec(path, patch) {
+  const it = itemByPath.get(path); if (!it) return;
+  for (const [k, v] of Object.entries(patch)) {
+    if (v === '' || v == null || (Array.isArray(v) && !v.length)) delete it.rec[k]; else it.rec[k] = v;
+  }
+  it.s = null;
+  Grid.refreshCell(path);
+  Store.markDirty(); rebuildListsSoon();
+}
+
+/* مكوّن إدخال متعدد القيم (أسماء أشخاص، كلمات مفتاحية) */
+function chipInput(values, listId, placeholder, onChange) {
+  const wrap = document.createElement('div'); wrap.className = 'chips';
+  let vals = [...values];
+  const inp = document.createElement('input'); inp.type = 'text'; inp.setAttribute('list', listId); inp.placeholder = placeholder;
+  const draw = () => {
+    wrap.querySelectorAll('.chip').forEach(c => c.remove());
+    for (const v of vals) {
+      const c = document.createElement('span'); c.className = 'chip'; c.innerHTML = `${esc(v)}<b title="إزالة">✕</b>`;
+      c.querySelector('b').onclick = () => { vals = vals.filter(x => x !== v); draw(); onChange(vals); };
+      wrap.insertBefore(c, inp);
+    }
+  };
+  const add = () => {
+    const parts = inp.value.split(/[,،]/).map(s => s.trim()).filter(Boolean);
+    inp.value = '';
+    let ch = false; for (const p of parts) if (!vals.includes(p)) { vals.push(p); ch = true; }
+    if (ch) { draw(); onChange(vals); }
+  };
+  inp.addEventListener('keydown', e => {
+    if (e.key === 'Enter' || e.key === ',' || e.key === '،') { e.preventDefault(); add(); }
+    else if (e.key === 'Backspace' && !inp.value && vals.length) { vals.pop(); draw(); onChange(vals); }
+  });
+  inp.addEventListener('input', e => { if (e.inputType === 'insertReplacementText' || !e.inputType) add(); });
+  inp.addEventListener('blur', add);
+  wrap.appendChild(inp); wrap.onclick = e => { if (e.target === wrap) inp.focus(); };
+  draw();
+  wrap.flush = add;
+  return wrap;
+}
+
+/* ---------- لوحة التفاصيل والتحرير ---------- */
+const Details = {
+  render() {
+    const box = $('#details');
+    const paths = [...state.sel];
+    box.innerHTML = '';
+    if (!paths.length) box.appendChild(this.summary());
+    else if (paths.length === 1) box.appendChild(this.single(paths[0], false));
+    else box.appendChild(this.bulk(paths));
+  },
+  summary() {
+    const d = document.createElement('div'); d.className = 'pane';
+    let img = 0, vid = 0, size = 0, desc = 0, undated = 0;
+    for (const it of items) { if (it.trash || it.rec.missing) continue; it.kind === 'video' ? vid++ : img++; size += it.rec.size || 0; if (hasMeta(it.rec)) desc++; if (!effDate(it.rec)) undated++; }
+    d.innerHTML = `<h2>المكتبة</h2>
+      <div class="stats">
+        <div class="stat"><b>${fmtN(img)}</b><span>صورة</span></div>
+        <div class="stat"><b>${fmtN(vid)}</b><span>فيديو</span></div>
+        <div class="stat"><b>${fmtN(desc)}</b><span>موصوفة</span></div>
+        <div class="stat"><b>${fmtSize(size)}</b><span>الحجم الكلي</span></div>
+      </div>
+      <div class="note">اضغط على صورة لعرض تفاصيلها وتعديل وصفها، أو اضغط مرتين لفتحها في العارض.<br>
+      لتحديد عدة ملفات: Ctrl + ضغط، أو Shift + ضغط لتحديد مجموعة متتالية، ثم عدّل الأوصاف أو انقلها دفعة واحدة.</div>
+      ${undated ? `<div class="note">${fmtN(undated)} ملف بدون تاريخ.</div>` : ''}`;
+    return d;
+  },
+  single(path, inViewer) {
+    const it = itemByPath.get(path), r = it.rec;
+    const d = document.createElement('div'); d.className = 'pane';
+    const trashNote = it.trash ? `<div class="note warn">هذا الملف في المحذوفات. مكانه الأصلي: <span dir="ltr">${esc(r.originalPath || '؟')}</span></div>` : '';
+    const missNote = r.missing ? `<div class="note warn">لم يُعثر على هذا الملف في آخر تحديث. وصفه محفوظ، وسيُعاد ربطه تلقائياً إن ظهر في مكان آخر.</div>` : '';
+    d.innerHTML = `<h2>${esc(it.name)}</h2><div class="sub">${esc(it.dir || '/')}</div>
+      ${!inViewer && !r.missing ? `<div class="prev" title="فتح في العارض">${iconHTML(it).replace(' style="display:none"', '')}</div>` : ''}
+      ${trashNote}${missNote}
+      <div class="fld"><label class="l">المنطقة (مدينة، دولة)</label><input type="text" data-k="region" list="dl-region" placeholder="مثل: الرياض، السعودية"></div>
+      <div class="fld"><label class="l">المكان</label><input type="text" data-k="place" list="dl-place" placeholder="مثل: حديقة الحيوان"></div>
+      <div class="fld" data-people><label class="l">الأشخاص</label></div>
+      <div class="fld"><label class="l">التاريخ</label><input type="text" data-k="date" placeholder="${esc(r.autoDate ? r.autoDate.slice(0, 10) : 'مثل: 2019 أو 2019-05 أو 2019-05-03')}">
+        <div class="hint">${r.autoDate ? `من بيانات الملف: <span dir="ltr">${esc(r.autoDate)}</span>` : 'لا يوجد تاريخ تصوير داخل الملف'}${r.date && r.autoDate ? ' — <a data-reset-date>إرجاع تاريخ الملف</a>' : ''}</div></div>
+      <div class="fld"><label class="l">الوصف</label><textarea data-k="description" placeholder="اكتب ما تريد تذكره عن هذه اللقطة…"></textarea></div>
+      <div class="fld" data-tags><label class="l">كلمات مفتاحية</label></div>
+      <div class="acts"></div>
+      <div class="info">
+        <span>النوع</span><span>${esc(it.ext.toUpperCase())} — ${it.kind === 'video' ? 'فيديو' : 'صورة'}${playable(it.ext) ? '' : ' (لا يُعرض في المتصفح)'}</span>
+        <span>الحجم</span><span>${fmtSize(r.size)}</span>
+        <span>آخر تعديل</span><span dir="ltr">${fmtTime(r.modified)}</span>
+        <span>المسار</span><span dir="ltr">${esc(it.path)}</span>
+      </div>`;
+    for (const inp of d.querySelectorAll('[data-k]')) {
+      const k = inp.dataset.k; inp.value = r[k] || '';
+      if (k === 'date') {
+        inp.addEventListener('change', () => {
+          const v = parsePartialDate(inp.value);
+          inp.classList.toggle('invalid', v === null);
+          if (v === null) { toast('صيغة التاريخ غير صحيحة. أمثلة: 2019 أو 2019-05 أو 2019-05-03'); return; }
+          inp.value = v; updateRec(path, { date: v });
+        });
+      } else {
+        const save = () => updateRec(path, { [k]: inp.value.trim() });
+        inp.addEventListener('change', save);
+        if (k === 'description') inp.addEventListener('input', debounce(save, 600));
+      }
+    }
+    const rd = d.querySelector('[data-reset-date]');
+    if (rd) rd.onclick = () => { updateRec(path, { date: '' }); this.rerender(path, inViewer); };
+    d.querySelector('[data-people]').appendChild(chipInput(r.people || [], 'dl-people', 'اكتب اسماً ثم Enter', v => updateRec(path, { people: [...v] })));
+    d.querySelector('[data-tags]').appendChild(chipInput(r.tags || [], 'dl-tags', 'كلمة ثم Enter', v => updateRec(path, { tags: [...v] })));
+    const acts = d.querySelector('.acts');
+    const btn = (t, cls, fn) => { const b = document.createElement('button'); b.textContent = t; if (cls) b.className = cls; b.onclick = fn; acts.appendChild(b); };
+    if (r.missing) btn('حذف هذا السجل', 'danger', () => Actions.dropRecords([path]));
+    else if (it.trash) btn('↩ استرجاع إلى مكانه', 'primary', () => Actions.restore([path]));
+    else {
+      if (!inViewer) btn('فتح', 'primary', () => Viewer.open(path));
+      btn('نقل إلى…', '', () => Actions.moveDialog([path]));
+      btn('حذف', 'danger', () => Actions.trash([path]));
+    }
+    const prev = d.querySelector('.prev');
+    if (prev) {
+      prev.onclick = () => Viewer.open(path);
+      if (playable(it.ext)) Thumbs.get(it, () => !prev.isConnected).then(u => {
+        if (!u || u === 'missing' || !prev.isConnected) return;
+        prev.innerHTML = `<img src="${u}" alt="">`;
+      });
+    }
+    return d;
+  },
+  rerender(path, inViewer) { if (inViewer) Viewer.show(); else this.render(); },
+  bulk(paths) {
+    const d = document.createElement('div'); d.className = 'pane';
+    const its = paths.map(p => itemByPath.get(p));
+    const inTrash = its.every(i => i.trash), miss = its.every(i => i.rec.missing);
+    d.innerHTML = `<h2>${fmtN(paths.length)} ملفات محددة</h2>
+      <div class="note">املأ الحقول التي تريد تطبيقها على كل الملفات المحددة. الحقول الفارغة لا تغيّر شيئاً.</div>
+      <div class="fld"><label class="l">المنطقة</label><input type="text" data-k="region" list="dl-region" placeholder="(بدون تغيير)"></div>
+      <div class="fld"><label class="l">المكان</label><input type="text" data-k="place" list="dl-place" placeholder="(بدون تغيير)"></div>
+      <div class="fld"><label class="l">التاريخ</label><input type="text" data-k="date" placeholder="(بدون تغيير) مثل 2019-05"></div>
+      <div class="fld" data-people><label class="l">إضافة أشخاص</label></div>
+      <div class="fld" data-tags><label class="l">إضافة كلمات مفتاحية</label></div>
+      <div class="fld"><label class="l">الوصف</label><textarea data-k="description" placeholder="(بدون تغيير)"></textarea>
+        <div class="radio"><label class="chk"><input type="radio" name="dm" value="replace" checked> استبدال الوصف</label><label class="chk"><input type="radio" name="dm" value="append"> إضافة في آخره</label></div></div>
+      <div class="acts"><button class="primary" data-apply>تطبيق على ${fmtN(paths.length)}</button></div>
+      <div class="acts" data-acts2></div>`;
+    let people = [], tags = [];
+    const pc = chipInput([], 'dl-people', 'اسم ثم Enter', v => people = v);
+    const tc = chipInput([], 'dl-tags', 'كلمة ثم Enter', v => tags = v);
+    d.querySelector('[data-people]').appendChild(pc); d.querySelector('[data-tags]').appendChild(tc);
+    d.querySelector('[data-apply]').onclick = () => {
+      pc.flush(); tc.flush();
+      const g = k => d.querySelector(`[data-k="${k}"]`).value.trim();
+      let date = g('date');
+      if (date) { date = parsePartialDate(date); if (date === null) { d.querySelector('[data-k="date"]').classList.add('invalid'); toast('صيغة التاريخ غير صحيحة'); return; } }
+      const region = g('region'), place = g('place'), desc = g('description');
+      const mode = d.querySelector('input[name=dm]:checked').value;
+      if (!region && !place && !date && !desc && !people.length && !tags.length) { toast('لم تُدخل أي قيمة'); return; }
+      for (const it of its) {
+        const r = it.rec, patch = {};
+        if (region) patch.region = region;
+        if (place) patch.place = place;
+        if (date) patch.date = date;
+        if (desc) patch.description = mode === 'append' && r.description ? r.description + '\n' + desc : desc;
+        if (people.length) patch.people = [...new Set([...(r.people || []), ...people])];
+        if (tags.length) patch.tags = [...new Set([...(r.tags || []), ...tags])];
+        updateRec(it.path, patch);
+      }
+      toast(`تم التطبيق على ${fmtN(its.length)} ملف`);
+      this.render();
+    };
+    const a2 = d.querySelector('[data-acts2]');
+    const btn = (t, cls, fn) => { const b = document.createElement('button'); b.textContent = t; if (cls) b.className = cls; b.onclick = fn; a2.appendChild(b); };
+    if (miss) btn('حذف السجلات', 'danger', () => Actions.dropRecords(paths));
+    else if (inTrash) btn('↩ استرجاع الكل', 'primary', () => Actions.restore(paths));
+    else { btn('نقل إلى…', '', () => Actions.moveDialog(paths.filter(p => !itemByPath.get(p).trash))); btn('حذف', 'danger', () => Actions.trash(paths)); }
+    btn('إلغاء التحديد', 'ghost', () => { state.sel.clear(); Grid.refreshSel(); renderCount(); this.render(); });
+    return d;
+  },
+};
+
+/* ---------- العارض ---------- */
+const Viewer = {
+  list: [], i: 0, url: null,
+  open(path) {
+    this.list = view.files.map(f => f.path);
+    this.i = Math.max(0, this.list.indexOf(path));
+    if (!this.list.length) return;
+    $('#viewer').hidden = false;
+    this.show();
+  },
+  close() {
+    $('#viewer').hidden = true; this.clear();
+    const p = this.list[this.i];
+    if (p && itemByPath.has(p)) { state.sel = new Set([p]); const idx = Grid.list.findIndex(e => e.path === p); if (idx >= 0) { state.anchor = idx; Grid.scrollTo(idx); } Grid.refreshSel(); renderCount(); Details.render(); }
+    $('#grid').focus();
+  },
+  clear() { const m = $('#vMedia'); m.querySelectorAll('video').forEach(v => v.pause()); if (this.url) URL.revokeObjectURL(this.url); this.url = null; },
+  step(d) { const n = this.i + d; if (n < 0 || n >= this.list.length) return; this.i = n; this.show(); },
+  async show() {
+    this.clear();
+    const path = this.list[this.i], it = itemByPath.get(path);
+    const m = $('#vMedia');
+    m.innerHTML = `<div class="vtop"><span>${fmtN(this.i + 1)} / ${fmtN(this.list.length)} — <span dir="ltr">${esc(it ? it.name : '')}</span></span><button data-close>✕ إغلاق (Esc)</button></div>
+      <button class="vbtn vprev" data-d="-1" title="السابق"${this.i ? '' : ' hidden'}>›</button>
+      <button class="vbtn vnext" data-d="1" title="التالي"${this.i < this.list.length - 1 ? '' : ' hidden'}>‹</button>`;
+    m.querySelector('[data-close]').onclick = () => this.close();
+    m.querySelectorAll('.vbtn').forEach(b => b.onclick = () => this.step(+b.dataset.d));
+    const panel = $('#vPanel'); panel.innerHTML = '';
+    if (!it) return;
+    panel.appendChild(Details.single(path, true));
+    const fallback = msg => m.insertAdjacentHTML('afterbegin', `<div class="bigic">${it.kind === 'video' ? '🎬' : '🖼'}<p>${esc(it.ext.toUpperCase())} — ${msg}</p></div>`);
+    if (it.rec.missing) return fallback('الملف غير موجود');
+    if (!playable(it.ext)) return fallback('هذه الصيغة لا تُعرض داخل المتصفح، لكن يمكنك وصفها ونقلها');
+    try {
+      const f = await FS.file(path);
+      if (this.list[this.i] !== path || $('#viewer').hidden) return;
+      this.url = URL.createObjectURL(f);
+      const el = document.createElement(it.kind === 'video' ? 'video' : 'img');
+      if (it.kind === 'video') { el.controls = true; el.autoplay = true; }
+      el.onerror = () => { el.remove(); fallback('تعذر تشغيل هذا الملف في المتصفح'); };
+      el.src = this.url;
+      m.prepend(el);
+    } catch (e) { fallback('تعذر فتح الملف — جرّب «تحديث»'); }
+  },
+};
+
+/* ---------- النوافذ والتقدم ---------- */
+const Modal = {
+  open(title, bodyHTML, buttons) {
+    const back = $('#modalBack');
+    back.innerHTML = `<div class="modal"><h3>${esc(title)}</h3><div class="mb">${bodyHTML}</div><div class="mf"></div></div>`;
+    const mf = back.querySelector('.mf');
+    for (const b of buttons) { const el = document.createElement('button'); el.textContent = b.text; if (b.cls) el.className = b.cls; el.onclick = () => b.fn(back); mf.appendChild(el); }
+    back.hidden = false;
+    return back;
+  },
+  close() { const b = $('#modalBack'); b.hidden = true; b.innerHTML = ''; },
+  confirm(title, html, okText, cls = 'primary') {
+    return new Promise(res => this.open(title, html, [
+      { text: okText, cls, fn: () => { this.close(); res(true); } },
+      { text: 'إلغاء', fn: () => { this.close(); res(false); } },
+    ]));
+  },
+};
+const Progress = {
+  open(title, cancellable) {
+    const back = Modal.open(title, `<div data-t>…</div><div class="bar"><i></i></div>`, cancellable ? [{ text: 'إلغاء', fn: () => { cancelScan = true; } }] : []);
+    const t = back.querySelector('[data-t]'), bar = back.querySelector('.bar i');
+    return { set(msg, frac) { t.textContent = msg; bar.style.width = Math.round((frac || 0) * 100) + '%'; }, close() { Modal.close(); } };
+  },
+};
+
+/* ---------- النقل والحذف ---------- */
+const Actions = {
+  busy: false,
+  async run(title, paths, fn) {
+    if (this.busy) return; this.busy = true;
+    const prog = Progress.open(title, true); cancelScan = false;
+    let ok = 0; const errs = [];
+    try {
+      for (const [k, p] of paths.entries()) {
+        if (cancelScan) break;
+        prog.set(`${fmtN(k + 1)} / ${fmtN(paths.length)} — ${baseName(p)}`, k / paths.length);
+        try { await fn(p); ok++; } catch (e) { console.error(p, e); errs.push(baseName(p) + ': ' + e.message); }
+      }
+    } finally {
+      prog.close(); this.busy = false;
+      buildItems(); Tree.build(); Tree.render(); Lists.rebuild(); state.sel.clear();
+      render(true); Store.markDirty();
+    }
+    if (errs.length) Modal.open('حدثت أخطاء', `<div>نجح ${fmtN(ok)}، وفشل ${fmtN(errs.length)}:</div><div class="sub" style="max-height:240px;overflow:auto;direction:ltr;text-align:left">${errs.map(esc).join('<br>')}</div>`, [{ text: 'حسناً', fn: () => Modal.close() }]);
+    return ok;
+  },
+  relocate(oldP, res, extra = {}) {
+    const rec = data.files[oldP]; delete data.files[oldP];
+    const tu = Thumbs.cache.get(oldP); if (tu !== undefined) { Thumbs.cache.delete(oldP); Thumbs.cache.set(res.path, tu); }
+    rec.size = res.size; rec.modified = res.modified; Object.assign(rec, extra);
+    for (const [k, v] of Object.entries(extra)) if (v === undefined) delete rec[k];
+    data.files[res.path] = rec;
+    let d = dirName(res.path);
+    while (d && !isTrashPath(d)) { if (!data.folders.includes(d)) data.folders.push(d); d = dirName(d); }
+  },
+  async trash(paths) {
+    paths = paths.filter(p => { const it = itemByPath.get(p); return it && !it.trash && !it.rec.missing; });
+    if (!paths.length) return;
+    const ok = await Modal.confirm('حذف', `سيُنقل ${fmtN(paths.length)} ملف إلى مجلد <b>${CFG.trash}</b> بجانب الصفحة، ولن يُحذف أي شيء نهائياً. يمكنك استرجاعها من تبويب «المحذوفات».`, 'نقل إلى المحذوفات', 'danger');
+    if (!ok) return;
+    const n = await this.run('نقل إلى المحذوفات', paths, async p => {
+      const res = await FS.move(p, joinPath(CFG.trash, dirName(p)));
+      this.relocate(p, res, { originalPath: p });
+    });
+    if (n) toast(`نُقل ${fmtN(n)} ملف إلى المحذوفات`);
+  },
+  async restore(paths) {
+    const n = await this.run('استرجاع', paths, async p => {
+      const rec = data.files[p];
+      const dest = rec.originalPath ? dirName(rec.originalPath) : dirName(p.slice(CFG.trash.length + 1));
+      const res = await FS.move(p, dest);
+      this.relocate(p, res, { originalPath: undefined });
+    });
+    if (n) toast(`استُرجع ${fmtN(n)} ملف`);
+  },
+  async dropRecords(paths) {
+    const ok = await Modal.confirm('حذف السجلات', `سيُحذف وصف ${fmtN(paths.length)} ملف مفقود من library.json. (الملفات نفسها غير موجودة أصلاً.)`, 'حذف السجلات', 'danger');
+    if (!ok) return;
+    for (const p of paths) delete data.files[p];
+    buildItems(); Tree.build(); Tree.render(); Lists.rebuild(); state.sel.clear(); render(true); Store.markDirty();
+  },
+  moveDialog(paths) {
+    if (!paths.length) return;
+    let target = state.mode === 'folders' ? state.folder : '';
+    const folders = Tree.allFolders();
+    const back = Modal.open(`نقل ${fmtN(paths.length)} ملف إلى…`, `
+      <input type="text" data-filter placeholder="ابحث عن مجلد…">
+      <div class="flist">${folders.map(f => `<div class="tnode" data-path="${esc(f.path)}" style="padding-inline-start:${6 + f.depth * 14}px"><span>${f.path ? '📁' : '🏠'}</span><span class="tn">${esc(f.name)}</span></div>`).join('')}</div>
+      <div class="frow2"><input type="text" data-new placeholder="أو أنشئ مجلداً جديداً داخل المحدد"></div>
+      <div class="note">الوجهة: <b data-target></b></div>`, [
+      { text: 'نقل', cls: 'primary', fn: async b => {
+        let dest = target;
+        const nn = b.querySelector('[data-new]').value.trim();
+        if (nn) {
+          if (/[\\/:*?"<>|]/.test(nn) || nn === '.' || nn === '..') { toast('اسم المجلد يحوي رموزاً غير مسموحة'); return; }
+          dest = joinPath(target, nn);
+        }
+        if (isTrashPath(dest)) { toast('استخدم «حذف» للنقل إلى المحذوفات'); return; }
+        Modal.close();
+        const todo = paths.filter(p => dirName(p) !== dest);
+        const n = await this.run('نقل الملفات', todo, async p => { const res = await FS.move(p, dest); this.relocate(p, res); });
+        if (dest && !data.folders.includes(dest)) { data.folders.push(dest); Tree.build(); Tree.render(); }
+        if (n) toast(`نُقل ${fmtN(n)} ملف إلى ${dest || 'المجلد الرئيسي'}`);
+      } },
+      { text: 'إلغاء', fn: () => Modal.close() },
+    ]);
+    const mark = () => {
+      back.querySelectorAll('.flist .tnode').forEach(n => n.classList.toggle('on', n.dataset.path === target));
+      back.querySelector('[data-target]').textContent = target || FS.root.name;
+    };
+    back.querySelector('.flist').onclick = e => { const n = e.target.closest('.tnode'); if (n) { target = n.dataset.path; mark(); } };
+    back.querySelector('[data-filter]').oninput = e => {
+      const q = norm(e.target.value);
+      back.querySelectorAll('.flist .tnode').forEach(n => n.hidden = q && !norm(n.dataset.path).includes(q));
+    };
+    mark();
+    const on = back.querySelector('.flist .tnode.on'); if (on) on.scrollIntoView({ block: 'center' });
+  },
+};
+
+/* ---------- الأحداث ---------- */
+function bindUI() {
+  Grid.init();
+  $('#tabs').onclick = e => {
+    const b = e.target.closest('button'); if (!b) return;
+    state.mode = b.dataset.mode; state.sel.clear(); state.anchor = -1;
+    Tree.render(); render();
+  };
+  $('#tree').onclick = e => {
+    const n = e.target.closest('.tnode'); if (!n) return;
+    const p = n.dataset.path;
+    if (e.target.dataset.tw) { state.expanded.has(p) ? state.expanded.delete(p) : state.expanded.add(p); Tree.render(); return; }
+    state.expanded.add(p);
+    goFolder(p);
+  };
+  $('#crumbs').onclick = e => { const a = e.target.closest('a'); if (a) goFolder(a.dataset.path); };
+  const q = $('#q');
+  q.addEventListener('input', debounce(() => { state.q = q.value; $('#qClear').hidden = !q.value; state.sel.clear(); render(); }, 250));
+  $('#qClear').onclick = () => { q.value = ''; state.q = ''; $('#qClear').hidden = true; render(); q.focus(); };
+  $('#subToggle').onchange = e => { state.sub = e.target.checked; render(); };
+  $('#sortKey').onchange = e => { state.sortKey = e.target.value; render(true); };
+  $('#sortDir').onclick = () => { state.sortAsc = !state.sortAsc; $('#sortDir').textContent = state.sortAsc ? '↑ تصاعدي' : '↓ تنازلي'; render(true); };
+  $('#zoom').oninput = e => { state.tile = +e.target.value; Grid.layout(); };
+  $('#btnSelAll').onclick = selectAll;
+  $('#saveState').onclick = () => { if (Store.failed || Store.dirty) Store.save(); };
+  $('#btnRefresh').onclick = async () => {
+    try { if (await scanLibrary()) { Tree.build(); Tree.render(); Lists.rebuild(); render(true); } }
+    catch (e) { console.error(e); toast('فشل التحديث: ' + e.message, 5000); }
+  };
+  // الفلاتر
+  const fChanged = () => { state.sel.clear(); Lists.renderFilters(); render(); };
+  $('#fKind').onchange = e => { state.f.kind = e.target.value; fChanged(); };
+  for (const id of ['fFrom', 'fTo']) $('#' + id).addEventListener('change', e => {
+    const v = parsePartialDate(e.target.value);
+    e.target.classList.toggle('invalid', v === null);
+    if (v === null) return;
+    e.target.value = v; state.f[id === 'fFrom' ? 'from' : 'to'] = v; fChanged();
+  });
+  $('#fNoDate').onchange = e => { state.f.noDate = e.target.checked; fChanged(); };
+  $('#fUndesc').onchange = e => { state.f.undesc = e.target.checked; fChanged(); };
+  $('#fRegion').onchange = e => { state.f.region = e.target.value; fChanged(); };
+  $('#fPlace').onchange = e => { state.f.place = e.target.value; fChanged(); };
+  $('#fPeople').onchange = e => { const p = e.target.dataset.person; if (p == null) return; e.target.checked ? state.f.people.add(p) : state.f.people.delete(p); fChanged(); };
+  $('#fExt').onchange = e => { const x = e.target.dataset.ext; if (x == null) return; e.target.checked ? state.f.exts.add(x) : state.f.exts.delete(x); fChanged(); };
+  $('#fReset').onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    state.f = { kind: '', from: '', to: '', noDate: false, region: '', place: '', people: new Set(), exts: new Set(), undesc: false };
+    $('#fKind').value = ''; $('#fFrom').value = ''; $('#fTo').value = ''; $('#fNoDate').checked = false; $('#fUndesc').checked = false;
+    $('#fFrom').classList.remove('invalid'); $('#fTo').classList.remove('invalid');
+    fChanged();
+  };
+  // الشبكة: تحديد وفتح
+  const inner = $('#gridInner');
+  inner.addEventListener('click', e => {
+    const c = e.target.closest('.tile'); if (!c) return;
+    const i = +c.dataset.i, en = Grid.list[i];
+    if (en.folder) { state.expanded.add(state.folder); goFolder(en.path); return; }
+    if (e.shiftKey && state.anchor >= 0) {
+      const [a, b] = [Math.min(state.anchor, i), Math.max(state.anchor, i)];
+      if (!(e.ctrlKey || e.metaKey)) state.sel.clear();
+      for (let k = a; k <= b; k++) if (!Grid.list[k].folder) state.sel.add(Grid.list[k].path);
+    } else if (e.ctrlKey || e.metaKey || e.target.closest('.ck')) {
+      state.sel.has(en.path) ? state.sel.delete(en.path) : state.sel.add(en.path); state.anchor = i;
+    } else { state.sel = new Set([en.path]); state.anchor = i; }
+    Grid.refreshSel(); renderCount(); Details.render();
+  });
+  inner.addEventListener('dblclick', e => {
+    const c = e.target.closest('.tile'); if (!c) return;
+    const en = Grid.list[+c.dataset.i]; if (!en.folder && !e.target.closest('.ck')) Viewer.open(en.path);
+  });
+  // لوحة المفاتيح
+  document.addEventListener('keydown', e => {
+    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+    if (!$('#modalBack').hidden) { if (e.key === 'Escape' && !Actions.busy) Modal.close(); return; }
+    if (!$('#viewer').hidden) {
+      if (e.key === 'Escape') { e.preventDefault(); Viewer.close(); }
+      else if (!typing && e.key === 'ArrowLeft') Viewer.step(1);
+      else if (!typing && e.key === 'ArrowRight') Viewer.step(-1);
+      return;
+    }
+    if (typing) return;
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') { e.preventDefault(); selectAll(); }
+    else if (e.key === 'Escape' && state.sel.size) { state.sel.clear(); Grid.refreshSel(); renderCount(); Details.render(); }
+    else if (e.key === 'Enter' && state.sel.size === 1) Viewer.open([...state.sel][0]);
+    else if (e.key === 'Delete' && state.sel.size && state.mode !== 'trash' && state.mode !== 'missing') Actions.trash([...state.sel]);
+    else if (e.key === 'Backspace' && state.mode === 'folders' && state.folder) goFolder(dirName(state.folder));
+  });
+  window.addEventListener('beforeunload', e => { if (Store.dirty || Store.saving) { Store.save(); e.preventDefault(); e.returnValue = ''; } });
+  document.addEventListener('visibilitychange', () => { if (document.hidden && Store.dirty) Store.save(); });
+}
+function selectAll() {
+  state.sel = new Set(view.files.map(f => f.path));
+  Grid.refreshSel(); renderCount(); Details.render();
+}
+
+/* ---------- التشغيل ---------- */
+async function openLibrary(root) {
+  FS.reset(root);
+  $('#welcome').hidden = true; $('#app').hidden = false;
+  $('#rootName').textContent = root.name;
+  bindUI();
+  const text = await FS.readRootText(CFG.dataFile);
+  if (text != null) {
+    try { Store.load(text); }
+    catch (e) {
+      // لا نكتب فوق ملف تالف أبداً
+      $('#app').hidden = true; $('#welcome').hidden = false;
+      showWelcomeErr(`تعذر قراءة ${CFG.dataFile}: ${e.message}. لم يُعدّل أي شيء. يمكنك استرجاع النسخة الاحتياطية ${CFG.backupFile} يدوياً.`);
+      return;
+    }
+    buildItems(); setSaveState('ok');
+  } else {
+    setSaveState('ok');
+    await scanLibrary();
+  }
+  Tree.build(); Tree.render(); Lists.rebuild(); render();
+}
+function showWelcomeErr(msg) { const e = $('#welcomeErr'); e.hidden = false; e.textContent = msg; }
+async function start() {
+  if (TEST) {
+    const opfs = await navigator.storage.getDirectory();
+    $('#btnPick').textContent = 'فتح مكتبة الاختبار';
+    $('#btnPick').onclick = async () => openLibrary(await opfs.getDirectoryHandle('lib', { create: true }));
+    return;
+  }
+  if (!window.showDirectoryPicker) {
+    showWelcomeErr('هذا المتصفح لا يدعم الوصول إلى المجلدات. افتح الصفحة في Google Chrome.');
+    $('#btnPick').disabled = true; return;
+  }
+  const saved = await HandleStore.get('root').catch(() => null);
+  if (saved) {
+    const b = $('#btnResume'); b.hidden = false; b.textContent = `متابعة: ${saved.name}`;
+    b.onclick = async () => {
+      try {
+        if ((await saved.requestPermission({ mode: 'readwrite' })) === 'granted') openLibrary(saved);
+        else showWelcomeErr('لم تُمنح الصلاحية. اضغط مرة أخرى واختر «السماح».');
+      } catch (e) { showWelcomeErr('تعذر فتح المجلد المحفوظ، اختره من جديد. (' + e.message + ')'); }
+    };
+  }
+  $('#btnPick').onclick = async () => {
+    let h;
+    try { h = await window.showDirectoryPicker({ id: 'photo-manager', mode: 'readwrite' }); }
+    catch (e) { if (e.name !== 'AbortError') showWelcomeErr(e.message); return; }
+    let hasIndex = false; try { await h.getFileHandle('index.html'); hasIndex = true; } catch {}
+    if (!hasIndex && !confirm(`المجلد «${h.name}» لا يحتوي index.html.\nهل تريد استخدامه مكتبةً على أي حال؟ (سيُنشأ library.json فيه)`)) return;
+    await HandleStore.set('root', h);
+    openLibrary(h);
+  };
+}
+start();
+</script>
+</body>
+</html>

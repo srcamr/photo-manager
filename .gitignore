@@ -1,0 +1,41 @@
+# بيانات المكتبة الشخصية
+library.json
+library.backup.json
+_محذوفات/
+
+# الصور والفيديو
+*.jpg
+*.jpeg
+*.jfif
+*.png
+*.gif
+*.webp
+*.bmp
+*.avif
+*.heic
+*.heif
+*.tif
+*.tiff
+*.raw
+*.cr2
+*.cr3
+*.nef
+*.arw
+*.dng
+*.mp4
+*.m4v
+*.mov
+*.webm
+*.avi
+*.mkv
+*.wmv
+*.3gp
+*.mpg
+*.mpeg
+*.mts
+*.m2ts
+
+# النظام
+Thumbs.db
+desktop.ini
+.DS_Store
